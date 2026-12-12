@@ -764,6 +764,12 @@ deploy_package() {
 
             if [ -n "$SRC_COMP_DIR" ]; then
                 deploy_compositor_config "$SRC_COMP_DIR" "$TARGET_CONFIG_DIR" "$BACKUP_DIR"
+                if [ "$comp" = "hyprland" ] && [ -n "${SERPANTINUM_KEYBOARD_LAYOUT:-}" ]; then
+                    local hypr_settings="$TARGET_CONFIG_DIR/config/settings.lua"
+                    if [ -f "$hypr_settings" ]; then
+                        sed -i -E "s/(kb_layout[[:space:]]*=[[:space:]]*)\"[^\"]*\"/\\1\"$SERPANTINUM_KEYBOARD_LAYOUT\"/" "$hypr_settings"
+                    fi
+                fi
             fi
         done
     fi
