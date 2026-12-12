@@ -5,7 +5,7 @@ if ! declare -f os_release_get >/dev/null; then
 fi
 
 # Debian 13 (trixie) and derivatives. Quickshell and Hyprland come from trixie-backports.
-PM_BOOTSTRAP_TOOLS=(python3 jq curl git pciutils unzip fontconfig)
+PM_BOOTSTRAP_TOOLS=(python3 jq curl git pciutils unzip fontconfig flatpak)
 
 PM_EXTRA_PKGS=(fonts-jetbrains-mono fonts-font-awesome xdg-user-dirs xwayland pipewire-bin)
 PM_SDDM_EXTRA_PKGS=()
@@ -68,7 +68,7 @@ PM_MATUGEN_REPO="InioX/matugen"
 
 declare -A PM_RELEASE_MAP=(
     [matugen]="https://github.com/InioX/matugen/releases/download/v4.2.0/matugen-4.2.0-x86_64.tar.gz"
-    [satty]="https://github.com/gabm/Satty/releases/latest/download/satty-x86_64-unknown-linux-gnu.tar.gz"
+    [satty]="https://github.com/Satty-org/Satty/releases/latest/download/satty-x86_64-unknown-linux-gnu.tar.gz"
 )
 
 pm_supports_os() {
@@ -170,7 +170,20 @@ pm_missing_pkgs() {
             continue
         fi
         if [ "$pkg" = "adw-gtk-theme" ]; then
-            [ -d "$HOME/.local/share/themes/adw-gtk3" ] || [ -d /usr/share/themes/adw-gtk3 ] || echo "$pkg"
+            if [ -d "$HOME/.local/share/themes/adw-gtk3" ] || [ -d /usr/share/themes/adw-gtk3 ]; then
+                continue
+            fi
+            if command -v snap >/dev/null 2>&1 && snap list gtk-theme-adw-gtk3 >/dev/null 2>&1; then
+                continue
+            fi
+            echo "$pkg"
+            continue
+        fi
+        if [ "$pkg" = "gpu-screen-recorder" ]; then
+            if command -v flatpak >/dev/null 2>&1 && { flatpak info --system com.dec05eba.gpu_screen_recorder >/dev/null 2>&1 || flatpak info --user com.dec05eba.gpu_screen_recorder >/dev/null 2>&1; }; then
+                continue
+            fi
+            echo "$pkg"
             continue
         fi
         if [ -n "${PM_RELEASE_MAP[$pkg]:-}" ]; then
@@ -247,7 +260,10 @@ pm_install_pkg() {
         return
     fi
     if [ "$pkg" = "gpu-screen-recorder" ]; then
-        return 1
+        command -v flatpak >/dev/null 2>&1 || return 1
+        sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo || return 1
+        sudo flatpak install --system --noninteractive --assumeyes flathub com.dec05eba.gpu_screen_recorder
+        return
     fi
     if [ -n "${PM_RELEASE_MAP[$pkg]:-}" ]; then
         pm_install_release_binary "${PM_RELEASE_MAP[$pkg]}" "$pkg"
