@@ -125,7 +125,43 @@ detect_current_dm() {
     echo ""
 }
 
+configure_install_preferences() {
+    # Preserve the selected settings on updates; ask during a fresh install or reinstall.
+    if [[ "$INSTALL_STATE" == "current" && "$IS_REINSTALL" != "true" ]]; then
+        return 0
+    fi
+
+    local detected_lang="${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}"
+    detected_lang="${detected_lang%%[_.@]*}"
+    case "${detected_lang,,}" in
+        fr) detected_lang="fr" ;;
+        *) detected_lang="en" ;;
+    esac
+
+    local answer
+    printf "\\n%s\\n" "Serpantinum language / Langue Serpantinum:"
+    printf "  [1] English  [2] Français (default: %s) " "$([[ "$detected_lang" == "fr" ]] && echo 2 || echo 1)"
+    read -r answer
+    case "${answer:-$([[ "$detected_lang" == "fr" ]] && echo 2 || echo 1)}" in
+        2|fr|FR) export SERP_INSTALL_LANGUAGE="fr" ;;
+        *) export SERP_INSTALL_LANGUAGE="en" ;;
+    esac
+
+    local default_layout="us"
+    [[ "$SERP_INSTALL_LANGUAGE" == "fr" ]] && default_layout="fr"
+    printf "%s " "Keyboard layout / Disposition clavier XKB [$default_layout]:"
+    read -r answer
+    answer="${answer:-$default_layout}"
+    if [[ "$answer" =~ ^[A-Za-z0-9_,+-]+$ ]]; then
+        export SERPANTINUM_KEYBOARD_LAYOUT="$answer"
+    else
+        echo "Invalid XKB layout; keeping $default_layout."
+        export SERPANTINUM_KEYBOARD_LAYOUT="$default_layout"
+    fi
+}
+
 run_installer_ui() {
+    configure_install_preferences
     local current_dm
     current_dm="$(detect_current_dm)"
 

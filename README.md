@@ -53,7 +53,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/ilyamiro/serpantinum/mas
 
 ### Debian 13 (trixie) - unofficial port
 
-This fork adds an `apt` package-manager module (`install/modules/pm/apt.sh`) so the installer recognizes Debian and its derivatives. Quickshell and Hyprland come from `trixie-backports` (enable it in your apt sources first). `matugen` and `satty` are downloaded as release binaries into `~/.local/bin`; `gpu-screen-recorder` and `adw-gtk3` are not in Debian and are reported as failed (optional). SDDM setup is opt-in and not needed if you keep GDM.
+This fork adds an `apt` package-manager module (`install/modules/pm/apt.sh`) for Debian 13. Quickshell and Hyprland are installed from `trixie-backports`; Matugen and Satty use upstream release binaries; GPU Screen Recorder is installed from Flathub; and adw-gtk3 uses its upstream release archive (an existing Snap installation is also detected). The first installation asks for the Serpantinum language and XKB keyboard layout, then saves them in the app settings and Hyprland configuration. SDDM remains optional if you keep GDM.
 
 ```bash
 git clone https://github.com/Nial-Techcom/serpantinum-for-debian.git

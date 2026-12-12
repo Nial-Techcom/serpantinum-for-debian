@@ -15,8 +15,10 @@ init_serpantinum_config() {
 
     mkdir -p "$CONFIG_DIR"
 
-    local sys_lang="en"
-    command -v detect_system_language &>/dev/null && sys_lang="$(detect_system_language)"
+    local sys_lang="${SERP_INSTALL_LANGUAGE:-en}"
+    if [ -z "${SERP_INSTALL_LANGUAGE:-}" ] && command -v detect_system_language &>/dev/null; then
+        sys_lang="$(detect_system_language)"
+    fi
 
     if [ -f "$template_json" ]; then
         if [ -f "$CONFIG_FILE" ] && [ -s "$CONFIG_FILE" ]; then
